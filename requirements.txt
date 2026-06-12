@@ -1,0 +1,25 @@
+# Pinned to the versions verified present in the `recall-stack` conda env.
+# Run in the `recall-stack` conda env — do NOT create a fresh one per component;
+# the whole stack (hub + rerank-service + tests) shares one env by design.
+# chromadb is pinned HARD — version instability is a known risk; the pytest
+# warning wall is its designed unpin tripwire (see README).
+
+# ── Hub (src/ — the recall service) ─────────────────────────────────────────
+chromadb==1.4.1
+fastapi==0.133.0
+uvicorn==0.35.0
+requests==2.32.4
+pydantic==2.11.7
+tiktoken==0.12.0        # oversized-input guard + chunker
+numpy==2.2.6            # memory_store vector handling
+
+# ── rerank-service/ (separate process, same env — see its README) ───────────
+# torch ships the cu121 CUDA wheel: install via
+#   pip install torch==2.5.1+cu121 --index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1+cu121
+transformers==4.57.6
+
+# ── Tests (tests/ — pytest harness) ──────────────────────────────────────────
+pytest==9.0.2
+pytest-cov==7.1.0
+httpx==0.28.1           # FastAPI TestClient transport

@@ -1,0 +1,1 @@
+Atlas is the internal shortlink and redirect service: it owns every `go/` link in the company and the public `atl.as/` short domain. It is a small Go API in front of Postgres with a Redis cache, deployed on two staging and four production nodes. The service the team actually relies on day to day is the `go/` namespace — breaking it breaks everyone's bookmarks at once.

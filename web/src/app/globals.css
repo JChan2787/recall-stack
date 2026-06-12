@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/*
+  recall-stack curation UI — theme.
+  Palette: minimalist, dark base, purple accents, with a light-mode toggle.
+  ("Pure black backgrounds, purple accents, elegant spacing" — the house style.)
+
+  Dark is the default (`:root`). Light mode is applied by adding `.light` to <html>
+  (ThemeToggle flips it; persisted in localStorage). Tailwind v4 reads these CSS
+  variables via the @theme inline mapping below, so utilities like `bg-bg`,
+  `text-fg`, `border-border`, `text-accent` resolve to the active mode's values.
+*/
+
+:root {
+  /* Dark (default) */
+  --bg: #0a0a0c;          /* near-black base */
+  --surface: #141418;     /* card surface */
+  --surface-2: #1c1c22;   /* raised / hover */
+  --border: #2a2a32;
+  --fg: #ececf1;          /* primary text */
+  --fg-muted: #9a9aa6;    /* secondary text */
+  --accent: #a855f7;      /* purple-500 — the signature accent */
+  --accent-soft: #7c3aed; /* purple-600 — pressed / deep */
+  --accent-faint: #2a1840;/* purple wash for selected rows */
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --ok: #22c55e;
+}
+
+.light {
+  --bg: #f7f7fa;
+  --surface: #ffffff;
+  --surface-2: #f0f0f4;
+  --border: #e2e2ea;
+  --fg: #18181b;
+  --fg-muted: #6b6b76;
+  --accent: #7c3aed;      /* slightly deeper purple reads better on white */
+  --accent-soft: #6d28d9;
+  --accent-faint: #f0e9fb;
+  --danger: #dc2626;
+  --warn: #d97706;
+  --ok: #16a34a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-faint: var(--accent-faint);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Consolas", monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  /* smooth the day/night flip */
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+/* thin, on-theme scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-soft);
+}

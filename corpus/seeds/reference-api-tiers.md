@@ -1,0 +1,1 @@
+The Atlas public API has two tiers: a free tier intended for personal scripts and a paid tier for integrations. The practical difference users hit is the rate limit, and the most common support question is what a 429 with a Retry-After header means. The precise per-tier numbers and webhook retry schedule live in the rate-limit reference.

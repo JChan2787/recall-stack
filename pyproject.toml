@@ -1,0 +1,28 @@
+[tool.pytest.ini_options]
+# Pytest harness (migrated from scripts/verify_*.py).
+# A bare `pytest` discovers + runs everything; the cold suite is `-m "not embed"`.
+#
+# Run discipline: explicit path, conda env, no --timeout:
+#   conda run -n recall-stack python -m pytest tests/ --tb=short -q              (full; needs 5559)
+#   conda run -n recall-stack python -m pytest tests/ -m "not embed" --tb=short -q  (cold; no embed)
+testpaths = ["tests"]
+markers = [
+    "embed: test needs the live embedding server on 5559 (skipped cold via -m 'not embed')",
+]
+# Quiet, short tracebacks by default; -q on the CLI still wins.
+addopts = "--tb=short"
+
+# Coverage (pytest-cov) — OPT-IN, not in addopts (it slows every run). When you want
+# the flashlight, add the flags explicitly:
+#   conda run -n recall-stack python -m pytest tests/ --cov=src --cov-report=term-missing -q
+# Baseline (full suite, both servers up): 88% total. Lowest: codex_engine.py 53%
+# (selective-logic edges) + embedding_client.py 71% (network-failure branches, hard to
+# hit without faking failures). NOT a target to chase — coverage is a flashlight for
+# UNtested code, not a scoreboard. Read the misses, don't worship the percentage.
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

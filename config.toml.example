@@ -1,0 +1,117 @@
+# recall-stack configuration — copy to `config.toml` and edit.
+#
+# Precedence: RECALL_STACK_* env var  >  this file  >  built-in defaults.
+# Everything is validated on load — a bad value fails LOUD at startup with a
+# clear message, never a silent garbage boot.
+#
+# config.toml is gitignored (it can hold a real endpoint); this .example is the
+# committed template.
+
+# ── Embedding endpoint (OpenAI /v1/embeddings-compatible) ──────────────────
+# Works against any OpenAI-embeddings-compatible server: llama.cpp (--embeddings),
+# LM Studio, vLLM, Ollama's OpenAI shim, text-embeddings-inference, or OpenAI.
+#
+# TO SWAP MODELS: set all three to match the SERVED model. `embed_model` is sent
+# in the request (real OpenAI-compat servers use it; llama.cpp ignores it) AND
+# stamped into every scope as the mixing guard. `embed_dim` is asserted at
+# readiness — a mismatch fails loud instead of corrupting recall silently.
+#
+# IMPORTANT: you CANNOT mix a corpus across two models. A scope embedded by model
+# A cannot be queried with model B (incomparable vector spaces) — the stamp guard
+# refuses it. To move models, start a fresh corpus (or re-embed), and re-calibrate
+# relevance_threshold (distance scales differ per model — use the /probe tool).
+embed_base_url = "http://127.0.0.1:5559"
+embed_model    = "snowflake-arctic-embed-l-v2.0"
+embed_dim      = 1024
+embed_timeout  = 30.0
+
+# Examples for other models (uncomment + adjust the endpoint):
+#   Qwen3-Embedding-4B (llama.cpp MUST serve with
+#   `--pooling last` — silent garbage embeddings without it):
+#                                   embed_model = "qwen3-embedding-4b",       embed_dim = 2560
+#   OpenAI text-embedding-3-small : embed_model = "text-embedding-3-small", embed_dim = 1536
+#   OpenAI text-embedding-3-large : embed_model = "text-embedding-3-large", embed_dim = 3072
+#   nomic-embed-text-v1.5         : embed_model = "nomic-embed-text",        embed_dim = 768
+#   bge-large-en-v1.5             : embed_model = "bge-large-en-v1.5",       embed_dim = 1024
+
+# ── This service's bind address (loopback only — never bind beyond localhost) ─
+host = "127.0.0.1"
+port = 5560
+
+# ── Corpus + recall tuning ─────────────────────────────────────────────────
+# memory_dir / codex_dir default to ./memories and ./codex (gitignored). Override
+# only if you keep the corpus elsewhere.
+# memory_dir = "/abs/path/to/memories"
+# codex_dir  = "/abs/path/to/codex"
+
+# NOTE: the old `scopes` allow-list key is RETIRED. Recall now
+#   searches every scope that is ENABLED in the store's per-scope sidecar
+#   (scope_state.json) — toggled live from the GUI, no restart, no hand-edit. A
+#   `scopes = [...]` key left in this file is harmlessly ignored. Don't add one.
+top_k               = 5
+relevance_threshold = 0.3        # 0 = accept all, 1 = exact only (cosine). Re-tune per model.
+
+# ── Lexical sweep (Phase 3 — secondary "weak bonus" path) ──────────────────
+lexical_sweep_enabled = false
+
+# ── Salience decay (Phase 3.5 — anti-clutter) ──────────────────────────────
+salience_enabled  = true
+salience_floor    = 0.1   # lowest decay; > 0 keeps a live topic available
+salience_decay    = 0.5   # multiplier per ship — habituate down
+salience_recovery = 0.1   # added per user message — recover toward 1.0
+
+# ── Conditional memory gate (time-windowed cross-memory dependency) ────────
+# When ON, a memory B carrying a `gate_on` (the mem_uid of another memory A) ships
+# ONLY inside the turn-window A opens: B is eligible on turns [X+gap, X+window]
+# after A last shipped on turn X, and SUPPRESSED outside it regardless of its own
+# relevance. A pure FILTER (it never SUMMONS B — B must still match semantically).
+# A is held silent (salience 0) for the window's life so it can't re-open the
+# window every turn. Default OFF — opt-in, behavior-preserving for an existing
+# corpus. Per-memory gate_on / gate_min_gap / gate_window are set in the GUI's
+# Gate drawer; gate_window here is the GLOBAL default a gated memory inherits when
+# it has no per-memory override. Runtime-tunable via the Controls tab (no restart).
+gate_enabled = false
+gate_window  = 5    # global default window length, turns (≥ 1); per-memory override wins
+
+# ── Per-memory relevance-threshold floor (Global vs Per-Memory mode) ───────
+# The MASTER mode toggle for per-memory floors. When ON, a memory carrying a
+# `relevance_floor` in its metadata (set in the GUI's Floor drawer) is judged
+# against max(global relevance_threshold, its floor) — FLOOR semantics: a floor
+# can only TIGHTEN that memory's bar, never loosen it, and raising the global
+# auto-lifts every floor below it. Use it to stop a short keyword-heavy memory
+# from firing on generic filler words without raising the global bar the long-
+# prose corpus separates cleanly under. When OFF (default), every memory obeys
+# the global threshold and floor values lie dormant in metadata (a mode flip
+# never erases them). Runtime-tunable via the Controls threshold card (no restart).
+relevance_floor_enabled = false
+
+# ── Reranker pass (the floor's HIGH-VRAM twin) ─────────────────────────────
+# A SECOND, finer keep-or-drop gate AFTER the vector threshold. When ON, every
+# threshold survivor is scored 0–1 by a separate cross-encoder rerank server
+# (sibling of the embedder; /v1/rerank under rerank_base_url) and survivors
+# scoring BELOW rerank_threshold are dropped. Default OFF + behavior-preserving:
+# with rerank_enabled false the pipeline is byte-identical to the rerank-free path.
+# Recall is a pure HTTP client — if the server is down or times out, recall
+# DEGRADES to unreranked instead of stalling the turn. All six keys are
+# runtime-tunable via the Controls tab (no restart).
+#
+# rerank_threshold is the keep-line. Scores are BIMODAL (relevant cluster high,
+# junk floors ~1e-5) — set the line in the GAP between clusters, never as an
+# absolute "percent relevance". Tune by eye in the /rerank/test Probe.
+rerank_enabled   = false
+rerank_base_url  = "http://127.0.0.1:5562"
+rerank_model     = "default"   # sent for /v1/rerank format-compat; server ignores it
+rerank_instruct  = ""          # "" → the server's sane default instruction
+rerank_threshold = 0.05        # the keep-line: drop survivors scoring below this
+rerank_timeout   = 10.0        # seconds; on timeout recall ships unreranked
+
+# ── Oversized-input recall guard ───────────────────────────────────────────
+# When a raw user prompt exceeds this many tokens (tiktoken cl100k_base count),
+# /recall SKIPS retrieval entirely — no embed (would silently truncate + dilute
+# the query past the embed server's `-c` cap) and no lexical sweep — and emits an
+# honest "skipped, input too large" marker instead of a silently-empty block.
+# Runtime-tunable via the Controls-tab stepper (no restart). Set it comfortably
+# BELOW the served embed `-c` so tiktoken's ~10–30% under-count can't slip an
+# over-cap input through; raise it toward the ceiling to effectively disable.
+max_input_tokens  = 3000   # conservative floor under a `-c 4096` embed server
+

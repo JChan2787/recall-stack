@@ -1,0 +1,18 @@
+#!/bin/bash
+# recall-stack UserPromptSubmit hook wrapper.
+#
+# On Windows, Claude Code hook commands should be bash-wrapped with
+# forward-slash C:/ paths (no inline VAR=x assignments). Copy this file,
+# fill in your paths, and point .claude/settings.json at it:
+#
+#   "command": "bash '<absolute path to your copy of this script>'"
+#
+# Call the env's Python DIRECTLY (not `conda run`) to skip the ~1-2s conda
+# wrapper startup on every message — the hook only uses stdlib, so the env's
+# package set is irrelevant; the direct exe is purely the fast path.
+#
+# The hook client owns graceful-degrade (prints nothing, exits 0 on any
+# failure), so this wrapper is a straight pass-through of stdin → client → stdout.
+
+exec "/path/to/your/env/python" \
+  "/path/to/recall-stack/hook/user_prompt_submit.py"

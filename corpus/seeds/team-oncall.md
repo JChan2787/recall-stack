@@ -1,0 +1,1 @@
+On-call rotates weekly on Mondays at 10 AM with a primary and a shadow. The shadow takes the pages on Wednesday as a live drill. Handoff happens in the team channel with a written summary of open alerts and any in-flight mitigations — a handoff without the written summary does not count as a handoff.

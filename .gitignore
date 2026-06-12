@@ -1,0 +1,35 @@
+# Corpus + Codex stores — never committed (your personal knowledge corpus)
+memories/
+codex/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Test run reports (transient artifacts — JUnit XML, HTML, coverage)
+test-reports/
+*.junit.xml
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+web/.next/
+
+# Local config — the real config.toml (may hold a real endpoint); the committed
+# template is config.toml.example.
+config.toml
+config.local.yaml
+.env
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1 @@
+Code review on this team optimizes for small diffs and fast turnaround: anything over four hundred lines gets split before review, reviewers respond within one business day, and a single approval merges anything that does not touch the deploy path. Deploy-path changes need two approvals. Nit comments are prefixed "nit:" and are never blocking.

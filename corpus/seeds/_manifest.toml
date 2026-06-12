@@ -1,0 +1,68 @@
+# Demo corpus manifest — a small, fictional example showing the seed format.
+# Ingest with:  python scripts/ingest_corpus.py --folder corpus/seeds [--dry-run]
+#
+# [[memory]] entries: `file` (markdown body, one atomic fact/narrative each),
+# `scope` (a Chroma collection — topics, not folders), optional `occurred`
+# (ISO date), optional `title`, optional `codex_refs` (codex ids activated
+# when this memory ships).
+#
+# [[codex]] entries: keyword-activated reference payloads. Heavy/precise
+# material (commands, paths, tables) belongs here, anchored to memories via
+# codex_refs — keeping memory bodies as natural-language prose improves
+# embedding quality.
+
+[[codex]]
+id = "atlas-deploy-runbook"
+index = "Atlas deploy runbook"
+content = """Atlas deploy (staging):
+  ./ops/deploy.sh --env staging --tag $(git rev-parse --short HEAD)
+Smoke check:  curl https://staging.atlas.internal/healthz  (expect 200 + build sha)
+Rollback:     ./ops/deploy.sh --env staging --rollback
+Prod requires a green staging soak of 30 minutes and two approvals."""
+keywords = ["deploy", "rollback", "staging", "runbook"]
+
+[[codex]]
+id = "atlas-rate-limits"
+index = "Atlas API rate limits"
+content = """Atlas public API rate limits (per key):
+  free tier:   60 req/min, burst 100
+  paid tier:   600 req/min, burst 1200
+  webhooks:    retries at 1m / 5m / 30m, then dead-letter queue
+429 responses carry Retry-After. The limiter is Redis-backed (see ops/limiter.md)."""
+keywords = ["rate limit", "429", "retry-after", "webhook"]
+selective = true
+secondary_keys = ["api", "atlas"]
+selective_logic = "AND_ANY"
+
+[[memory]]
+file = "atlas-overview.md"
+scope = "project-notes"
+title = "What Atlas is"
+
+[[memory]]
+file = "atlas-deploy-policy.md"
+scope = "project-notes"
+title = "Deploy policy"
+codex_refs = ["atlas-deploy-runbook"]
+
+[[memory]]
+file = "atlas-incident-march.md"
+scope = "project-notes"
+occurred = "2026-03-14"
+title = "The March pagination incident"
+
+[[memory]]
+file = "team-review-conventions.md"
+scope = "team-docs"
+title = "Code review conventions"
+
+[[memory]]
+file = "team-oncall.md"
+scope = "team-docs"
+title = "On-call rotation shape"
+
+[[memory]]
+file = "reference-api-tiers.md"
+scope = "reference"
+title = "API tier facts"
+codex_refs = ["atlas-rate-limits"]
